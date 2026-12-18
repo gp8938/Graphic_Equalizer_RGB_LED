@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  arduino-compile:
+    name: Arduino compile (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-26, macos-26-intel, windows-latest, windows-11-arm]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Arduino CLI
+        uses: arduino/setup-arduino-cli@v2
+
+      - name: Install Arduino AVR core
+        run: arduino-cli core install arduino:avr
+
+      - name: Install FastLED library
+        run: arduino-cli lib install FastLED
+
+      - name: Install FastGPIO library
+        run: arduino-cli lib install FastGPIO
+
+      - name: Compile sketch
+        run: |
+          arduino-cli compile --fqbn arduino:avr:uno Graphic_Equalizer_RGB_LED.ino
+
+  host-tests:
+    name: Host logic tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-26, macos-26-intel, windows-latest, windows-11-arm]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools (Ubuntu/Debian)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y g++
+
+      - name: Install build tools (macOS)
+        if: runner.os == 'macOS'
+        run: xcode-select --install || true
+
+      - name: Install build tools (Windows)
+        if: runner.os == 'Windows'
+        run: choco install mingw -y --no-progress
+
+      - name: Compile and run host logic tests
+        run: |
+          cd test
+          g++ -std=c++17 -Istubs -o test_logic test_logic.cpp
+          ./test_logic
