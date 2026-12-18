@@ -1,10 +1,10 @@
 // Graphic Equalizer RGB LED - MSGEQ7 spectrum analyzer driving WS2811 LEDs
-// Includes shared logic from logic.cpp for host-testability
+// Includes shared logic from src/logic.cpp for host-testability
 
 #include <FastGPIO.h>
 #include <FastLED.h>
 
-#include "logic.cpp"
+#include "src/logic.cpp"
 
 void setup() {
   FastLED.addLeds<WS2811, DATA_PIN, RGB>(leds, NUM_LEDS);

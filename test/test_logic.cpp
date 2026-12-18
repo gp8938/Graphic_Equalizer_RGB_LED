@@ -7,7 +7,7 @@
 #include "stubs/FastLED.h"
 
 // Now include the shared logic
-#include "../logic.cpp"
+#include "../src/logic.cpp"
 
 void test_isBelowNoiseLevel() {
   // Noise check considers only the first six bands and a threshold of 17.
@@ -49,9 +49,6 @@ void test_updateLEDs_bounds() {
   updateLEDs();
   // Should have called show() at least twice (in band 2 and band 5 loops)
   assert(FastLED.showCalls > showsBefore);
-  // Verify no out-of-bounds by checking last few LEDs are untouched or valid
-  // Bands use indices 0-35, so 36-38 should be Black (from blank) or unchanged
-  // Since we didn't call blank, they could be anything - just verify no crash
   std::printf("updateLEDs bounds tests passed\n");
 }
 
