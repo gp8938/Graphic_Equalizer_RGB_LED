@@ -4,7 +4,7 @@
 #include <FastGPIO.h>
 #include <FastLED.h>
 
-#include "src/logic.cpp"
+#include "src/logic.h"
 
 void setup() {
   FastLED.addLeds<WS2811, DATA_PIN, RGB>(leds, NUM_LEDS);

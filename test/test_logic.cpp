@@ -7,7 +7,7 @@
 #include "stubs/FastLED.h"
 
 // Now include the shared logic
-#include "../src/logic.cpp"
+#include "../src/logic.h"
 
 void test_isBelowNoiseLevel() {
   // Noise check considers only the first six bands and a threshold of 17.

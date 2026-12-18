@@ -1,3 +1,5 @@
+#pragma once
+
 // Testable logic for Graphic_Equalizer_RGB_LED
 // This file is included by both the Arduino sketch and the host test
 
