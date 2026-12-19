@@ -21,7 +21,7 @@ byte lead_dot = 0;
 static inline int clamp_int(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
 bool isBelowNoiseLevel() {
-  for (byte i = 0; i < 6; i++) {
+  for (byte i = 0; i < 7; i++) {
     if (spectrumValue[i] > 17) {
       return false;
     }
@@ -49,7 +49,6 @@ void updateLEDs() {
   for (byte i = 12; i <= 17; i++) {  // was <= 18 (off-by-one: 18 is index 19)
     leds[i] = CRGB::Red;
     leds[i].nscale8_video(spectrumValue[2]);
-    FastLED.show();
   }
   for (byte i = 18; i <= 23; i++) {
     leds[i] = CRGB::Green;
@@ -62,8 +61,8 @@ void updateLEDs() {
   for (byte i = 30; i <= 35; i++) {  // was <= 39 (off-by-one: max index is 38)
     leds[i] = CRGB::Yellow;
     leds[i].nscale8_video(clamp_int(spectrumValue[5] + spectrumValue[6] - 20, 0, 255));
-    FastLED.show();
   }
+  FastLED.show();
   // LEDs 36-38 remain unused (reserved)
 }
 
