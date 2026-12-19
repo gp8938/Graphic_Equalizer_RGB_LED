@@ -2,7 +2,7 @@
 set -euo pipefail
 
 TEST_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BUILD_DIR="$(mktemp -d "${TMPDIR:-.}/geq-host-tests.XXXXXX")"
+BUILD_DIR="$(mktemp -d "${TMPDIR:-$TEST_DIR}/geq-host-tests.XXXXXX")"
 trap 'rm -rf "$BUILD_DIR"' EXIT
 
 CXX="${CXX:-g++}"
