@@ -48,6 +48,26 @@ Timing in the sketch: RESET is held HIGH for 100 µs before each frame, and STRO
 - If no audio is detected, the LEDs will turn off.
 - Use the sine wave animation function for a dynamic idle mode.
 
+## Host-side Simulator (no hardware required)
+
+The sketch can be exercised on a normal computer. The host simulator compiles the
+actual `setup()` and `loop()` functions against virtual Arduino/FastGPIO/FastLED
+stubs, feeds in seven MSGEQ7 band levels (0–255), and prints the resulting six
+LED segments as a terminal preview:
+
+```bash
+cd test
+bash run_host_tests.sh
+
+g++ -std=c++17 -Wall -Wextra -Istubs -o simulate simulate.cpp
+./simulate 255 128 0 0 0 0 0
+```
+
+The simulator records ADC reads, RESET/STROBE transitions, microsecond delays,
+and rendered LED frames. It validates firmware logic and the timing values used
+by the sketch; it does not model analog noise, the MSGEQ7 clock/filter circuit,
+WS2811 electrical signaling, or actual LED power behavior.
+
 ## Customization
 - Modify the `NUM_LEDS` and `DATA_PIN` constants in the code to match your LED strip configuration.
 - Adjust the `map` function parameters to fine-tune the spectrum value mapping.

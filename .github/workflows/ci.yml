@@ -53,8 +53,6 @@ jobs:
         if: runner.os == 'Windows'
         run: choco install mingw -y --no-progress
 
-      - name: Compile and run host logic tests
-        run: |
-          cd test
-          g++ -std=c++17 -Istubs -o test_logic test_logic.cpp
-          ./test_logic
+      - name: Compile and run host-side firmware tests and simulator
+        shell: bash
+        run: bash test/run_host_tests.sh
