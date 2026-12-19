@@ -10,7 +10,7 @@
 #include "../src/logic.h"
 
 void test_isBelowNoiseLevel() {
-  // Noise check considers only the first six bands and a threshold of 17.
+  // Noise check considers all seven MSGEQ7 frequency bands with a threshold of 17.
   for (int i = 0; i < 8; ++i) spectrumValue[i] = 0;
   assert(isBelowNoiseLevel());
 
@@ -20,9 +20,14 @@ void test_isBelowNoiseLevel() {
   spectrumValue[5] = 18;
   assert(!isBelowNoiseLevel());
 
-  // Band 6 is deliberately ignored by the noise check.
+  // The seventh frequency band contributes to the final LED segment and must wake it.
   spectrumValue[5] = 0;
-  spectrumValue[6] = 255;
+  spectrumValue[6] = 18;
+  assert(!isBelowNoiseLevel());
+
+  // The eighth read is outside the seven MSGEQ7 frequency bands.
+  spectrumValue[6] = 0;
+  spectrumValue[7] = 255;
   assert(isBelowNoiseLevel());
 
   std::printf("isBelowNoiseLevel tests passed\n");
@@ -47,9 +52,18 @@ void test_updateLEDs_bounds() {
   for (int i = 0; i < 8; ++i) spectrumValue[i] = 128;
   int showsBefore = FastLED.showCalls;
   updateLEDs();
-  // Should have called show() at least twice (in band 2 and band 5 loops)
-  assert(FastLED.showCalls > showsBefore);
+  // A frame is flushed once after all LED segments have been updated.
+  assert(FastLED.showCalls == showsBefore + 1);
   std::printf("updateLEDs bounds tests passed\n");
+}
+
+void test_updateLEDs_publishes_one_complete_frame() {
+  // Do not flush partially updated bands; one call publishes a complete frame.
+  for (int i = 0; i < 8; ++i) spectrumValue[i] = static_cast<byte>(i * 30);
+  const int showsBefore = FastLED.showCalls;
+  updateLEDs();
+  assert(FastLED.showCalls == showsBefore + 1);
+  std::printf("single-frame update tests passed\n");
 }
 
 void test_sine_bounds() {
@@ -77,6 +91,7 @@ int main() {
   test_isBelowNoiseLevel();
   test_blank();
   test_updateLEDs_bounds();
+  test_updateLEDs_publishes_one_complete_frame();
   test_sine_bounds();
   test_map_clamping();
   std::printf("\nAll host-side logic tests passed\n");
